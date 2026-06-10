@@ -54,24 +54,19 @@ const int S_Box[8][64] = {
     {13,2,8,4,6,15,11,1,10,9,3,14,5,0,12,7, 1,15,13,8,10,3,7,4,12,5,6,11,0,14,9,2, 7,11,4,1,9,12,14,2,0,6,10,13,15,3,5,8, 2,1,14,7,4,10,8,13,15,12,9,0,3,5,6,11}
 };
 
-
-// Hàm hoán vị bit chung
 uint64_t permute(uint64_t input, const int *table, int table_size, int input_size) {
     uint64_t result = 0;
     for (int i = 0; i < table_size; i++) {
-        int bit_pos = input_size - table[i]; // DES tables dùng index từ 1 (trái sang phải)
+        int bit_pos = input_size - table[i]; 
         uint64_t bit = (input >> bit_pos) & 1ULL;
         result |= (bit << (table_size - 1 - i));
     }
     return result;
 }
 
-// Sinh 16 Khóa vòng (Key Generation)
 void generate_subkeys(uint64_t key, uint64_t subkeys[16]) {
-    // 1. Loại bỏ bit chẵn lẻ (PC-1) - Trích xuất 56 bit
     uint64_t k56 = permute(key, PC1_Table, 56, 64);
     printf("[PC-1] Khoa 56-bit sau Parity Drop : 0x%014llX\n\n", k56);
-    // Tách C0 và D0 (mỗi nửa 28 bit)
     uint32_t C = (k56 >> 28) & 0x0FFFFFFF;
     uint32_t D = k56 & 0x0FFFFFFF;
     
@@ -88,27 +83,21 @@ void generate_subkeys(uint64_t key, uint64_t subkeys[16]) {
     }
 }
 
-// Hàm f (Trái tim của thuật toán DES)
 uint32_t f_function(uint32_t R, uint64_t K) {
-    // 1. Hoán vị mở rộng (E P-box): 32 bit -> 48 bit
     uint64_t expanded_R = permute(R, E_Table, 48, 32);
     
-    // 2. Trộn khóa (Whitener): XOR với K
     uint64_t xor_res = expanded_R ^ K;
     
-    // 3. Nhóm S-box (Substitution)
     uint32_t sbox_output = 0;
     for (int i = 0; i < 8; i++) {
-        // Lấy từng nhóm 6 bit từ trái sang phải
         int shift_amount = 42 - (i * 6);
         uint8_t group_6bit = (xor_res >> shift_amount) & 0x3F;
-        
-        // Tính hàng và cột cho S-Box
-        int row = ((group_6bit & 0x20) >> 4) | (group_6bit & 0x01); // Lấy bit đầu và cuối
-        int col = (group_6bit & 0x1E) >> 1; // Lấy 4 bit giữa
+
+        int row = ((group_6bit & 0x20) >> 4) | (group_6bit & 0x01); 
+        int col = (group_6bit & 0x1E) >> 1; 
         
         uint32_t s_val = S_Box[i][row * 16 + col];
-        sbox_output |= (s_val << (28 - (i * 4))); // Ghép 4 bit vào kết quả 32 bit
+        sbox_output |= (s_val << (28 - (i * 4))); 
     }
     printf("    + Dau ra sau S-Box : 0x%08X\n", sbox_output);
     
@@ -118,31 +107,22 @@ uint32_t f_function(uint32_t R, uint64_t K) {
     return pbox_output;
 }
 
-// Khối xử lý chính (dùng chung cho Mã hóa và Giải mã)
 uint64_t des_process(uint64_t input, uint64_t subkeys[16], int is_decrypt) {
-    // Bước 1: Hoán vị đầu (IP)
     uint64_t ip_res = permute(input, IP_Table, 64, 64);
-    
-    // Bước 2: Chia khối
+
     uint32_t L = (ip_res >> 32) & 0xFFFFFFFF;
     uint32_t R = ip_res & 0xFFFFFFFF;
     
-    // Bước 3: 16 vòng Feistel
     for (int i = 0; i < 16; i++) {
         uint32_t L_prev = L;
         uint32_t R_prev = R;
-        
         L = R_prev;
-        // Nếu giải mã, thứ tự khóa ngược lại từ K16 về K1
         uint64_t round_key = is_decrypt ? subkeys[15 - i] : subkeys[i]; 
         R = L_prev ^ f_function(R_prev, round_key);
         printf("Vong %02d | Khoa K: 0x%012llX | L: 0x%08X | R: 0x%08X\n", i + 1, round_key, L, R);
     }
-    
-    // Bước 4: Hoán đổi cuối cùng (Ghép R16 và L16)
     uint64_t pre_output = ((uint64_t)R << 32) | (uint64_t)L;
     
-    // Bước 5: Hoán vị cuối (IP^-1 hoặc FP)
     return permute(pre_output, FP_Table, 64, 64);
 }
 
@@ -156,19 +136,10 @@ int main() {
     uint64_t subkeys[16];
     generate_subkeys(key, subkeys);
     
-    // Mã hóa
     uint64_t ciphertext = des_process(plaintext, subkeys, 0);
-    printf("-> Ciphertext: 0x%016llX\n", ciphertext);
-    
-    // Giải mã
+    printf("Ciphertext: 0x%016llX\n", ciphertext);
+
     uint64_t decryptedtext = des_process(ciphertext, subkeys, 1);
-    printf("-> Deciphertext: 0x%016llX\n", decryptedtext);
-    
-    if (plaintext == decryptedtext) {
-        printf("\nSuccess!\n");
-    } else {
-        printf("\nFail!\n");
-    }
-    
+    printf("Plaintext (Decrypted): 0x%016llX\n", decryptedtext);
     return 0;
 }

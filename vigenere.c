@@ -59,12 +59,11 @@ int main() {
     char ciphertext[1000];
     char decryptedtext[1000];
 
-    printf("--- HE THONG MAT MA VIGENERE ---\n");
-    printf("Van ban goc: %s\n", text);
-    printf("Tu khoa (Key): %s\n\n", key);
+    printf("Plaintext: %s\n", text);
+    printf("Key: %s\n\n", key);
 
     vigenereEncrypt(text, key, ciphertext);
-    printf("Van ban MA HOA (Ciphertext): %s\n", ciphertext);
+    printf("Ciphertext: %s\n", ciphertext);
 
     vigenereDecrypt(ciphertext, key, decryptedtext);
     printf("Plaintext (Decrypted):  %s\n", decryptedtext);

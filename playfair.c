@@ -53,7 +53,6 @@ void search(char keyT[SIZE][SIZE], char a, char b, int pos[]) {
     }
 }
 
-// isEncrypt = 1: Mã hóa, isEncrypt = 0: Giải mã
 void playfairProcess(char str[], char keyT[SIZE][SIZE], int isEncrypt) {
     int pos[4];
     int len = strlen(str);
@@ -85,7 +84,6 @@ void printKeyTable(char keyT[SIZE][SIZE]) {
         }
         printf("\n");
     }
-    printf("--------------------------\n");
 }
 
 int main() {
@@ -94,7 +92,7 @@ int main() {
     char keyTable[SIZE][SIZE] = {
         {'L', 'G', 'D', 'B', 'A'},
         {'Q', 'M', 'H', 'E', 'C'},
-        {'U', 'R', 'N', 'I', 'F'},  // Ô 'I/J' lấy ký tự 'I' làm đại diện
+        {'U', 'R', 'N', 'I', 'F'},  
         {'X', 'V', 'S', 'O', 'K'},
         {'Z', 'Y', 'W', 'T', 'P'}
     };
@@ -107,10 +105,10 @@ int main() {
     printf("Van ban sau khi chuan bi (ghep cap): %s\n", preparedText);
 
     playfairProcess(preparedText, keyTable, 1);
-    printf("Van ban MA HOA (Ciphertext): %s\n", preparedText);
+    printf("Ciphertext: %s\n", preparedText);
 
     playfairProcess(preparedText, keyTable, 0);
-    printf("Van ban GIAI MA (Decrypted): %s\n", preparedText);
+    printf("Decrypted: %s\n", preparedText);
 
     return 0;
 }

@@ -59,7 +59,6 @@ int main() {
     Cipher(plaintext, ciphertext);
     Decipher(ciphertext, plaintext);
 
-    // In kết quả kiểm tra
     printf("Plaintext : %s\n", plaintext);
     printf("Ciphertext: %s\n", ciphertext);
 

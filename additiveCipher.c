@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// Hàm nhận vào chuỗi gốc (plaintext), khóa (key) và mảng để chứa kết quả (ciphertext)
 void Cipher(const char plaintext[], int key, char ciphertext[]) {
     int i = 0;
     size_t len = strlen(plaintext);
@@ -29,7 +28,6 @@ void Decipher(const char ciphertext[], int key, char plaintext[]) {
         }
     }
     
-    // Đặt dấu kết thúc chuỗi chuẩn xác tại vị trí i
     plaintext[i] = '\0'; 
 }
 int main() {

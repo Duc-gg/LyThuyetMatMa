@@ -6,7 +6,7 @@ int getModInverse(int a, int m) {
     for (int x = 1; x < m; x++) {
         if ((a * x) % m == 1) return x;
     }
-    return -1; // Không tồn tại
+    return -1;
 }
 
 void Cipher(const char plaintext[], int k1,int k2, char ciphertext[]) {
@@ -27,11 +27,10 @@ void Cipher(const char plaintext[], int k1,int k2, char ciphertext[]) {
 void Decipher(const char ciphertext[], int k1, int k2, char plaintext[]) {
     int i = 0;
     size_t len = strlen(ciphertext);
-    int invKey = getModInverse(k1, 26); // Tìm nghịch đảo đồng dư của key theo modulo 26
+    int invKey = getModInverse(k1, 26); 
 
     for (i = 0; i < len; i++) {
         if (ciphertext[i] >= 'A' && ciphertext[i] <= 'Z') {
-            // Thay phép chia thành phép nhân với nghịch đảo đồng dư
             plaintext[i] = "abcdefghijklmnopqrstuvwxyz"[((ciphertext[i] - 'A' - k2 + 26) * invKey) % 26];
         } else {
             plaintext[i] = ciphertext[i]; 
